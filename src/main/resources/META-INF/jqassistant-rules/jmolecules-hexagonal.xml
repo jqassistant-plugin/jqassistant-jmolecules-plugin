@@ -15,7 +15,7 @@
     </group>
     
     <concept id="jmolecules-hexagonal:Hexagon">
-        <description>Identifies all types that are part of a hexagon.</description>
+        <description>Abstract concept that returns all hexagons and their associated types.</description>
         <cypher><![CDATA[
             MATCH
               (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:CONTAINS]->(type:Java:Type)
@@ -45,11 +45,11 @@
             OPTIONAL MATCH
               (annotation)-[:HAS]->(description:Value {name: "description"})
             WITH
-              hexagonPackage, hexagonalType, coalesce(id.value, hexagonPackage.fqn) AS id, name, description
-            WITH
-              hexagonPackage, hexagonalType, id, coalesce(name.value, hexagonPackage.name) AS name, description
-            WITH
-              hexagonalType, id, name, coalesce(description.value, "") AS description
+              hexagonPackage,
+              hexagonalType,
+              coalesce(id.value, hexagonPackage.fqn) AS id,
+              coalesce(name.value, hexagonPackage.name) AS name,
+              coalesce(description.value, "") AS description
             MERGE
               (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon {id: id, name: name, description: description})
             MERGE
@@ -62,6 +62,7 @@
             )
             RETURN
               hexagon.id AS Hexagon,
+              hexagon.name AS HexagonName,
               hexagonalType AS HexagonalType
             ORDER BY
               Hexagon,
@@ -70,7 +71,8 @@
     </concept>
 
     <concept id="jmolecules-hexagonal:ApplicationCore">
-        <description>Identifies all types that are part of the application core of a hexagon.</description>
+        <requiresConcept refId="jmolecules-hexagonal:Hexagon"/>
+        <description>Abstract concept that returns all types that are part of the application core of a hexagon.</description>
         <cypher><![CDATA[
           MATCH
             (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_CORE]->(core:JMolecules:Architecture:Hexagonal:ApplicationCore),
@@ -140,7 +142,8 @@
     </concept>
 
     <concept id="jmolecules-hexagonal:Port">
-        <description>Identifies all port types of a hexagon.</description>
+        <requiresConcept refId="jmolecules-hexagonal:Hexagon"/>
+        <description>Abstract concept that returns all port types of a hexagon.</description>
         <cypher><![CDATA[
           MATCH
             (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_PORT]->(port:JMolecules:Architecture:Hexagonal:Port),
@@ -248,7 +251,8 @@
     </concept>
 
     <concept id="jmolecules-hexagonal:Adapter">
-        <description>Identifies all adapter types of a hexagon.</description>
+        <requiresConcept refId="jmolecules-hexagonal:Hexagon"/>
+        <description>Abstract concept that returns all adapter types of a hexagon.</description>
         <cypher><![CDATA[
           MATCH
             (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:CONTAINS]->(type:Java:Type),
