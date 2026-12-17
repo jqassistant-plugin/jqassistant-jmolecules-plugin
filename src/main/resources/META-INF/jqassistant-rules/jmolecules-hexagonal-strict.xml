@@ -63,14 +63,17 @@
     </constraint>
 
     <constraint id="jmolecules-hexagonal:IllegalAccessToPrimaryPort">
+        <requiresConcept refId="jmolecules-hexagonal:Hexagon"/>
         <requiresConcept refId="jmolecules-hexagonal:Adapter"/>
         <requiresConcept refId="jmolecules-hexagonal:ApplicationCore"/>
         <requiresConcept refId="jmolecules-hexagonal:Port"/>
-        <description>Ensures dependencies to primary (and unqualified) ports are only introduced by primary/unqualified adapters.</description>
+        <description>Ensures dependencies to primary (and unqualified) ports are only introduced by primary/unqualified adapters within a hexagon.</description>
         <cypher><![CDATA[
           MATCH
-            (port:JMolecules:Architecture:Hexagonal:Port)-[:IMPLEMENTED_BY]->(portType:Type)<-[:DEPENDS_ON]-(dep:Type),
-            (a:Artifact)-[:CONTAINS]->(dep)
+            (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_PORT]->(port:JMolecules:Architecture:Hexagonal:Port),
+            (port)-[:IMPLEMENTED_BY]->(portType:Type)<-[:DEPENDS_ON]-(dep:Type),
+            (a:Artifact)-[:CONTAINS]->(dep),
+            (hexagon)-[:CONTAINS]->(dep)
           WHERE
             port.type IN ["Primary", "Unqualified"] AND
             NOT (:JMolecules:Architecture:Hexagonal:Adapter{type: "Unqualified"})-[:IMPLEMENTED_BY]->(dep) AND
@@ -85,14 +88,17 @@
     </constraint>
 
     <constraint id="jmolecules-hexagonal:IllegalAccessToSecondaryPort">
+        <requiresConcept refId="jmolecules-hexagonal:Hexagon"/>
         <requiresConcept refId="jmolecules-hexagonal:Adapter"/>
         <requiresConcept refId="jmolecules-hexagonal:ApplicationCore"/>
         <requiresConcept refId="jmolecules-hexagonal:Port"/>
-        <description>Ensures dependencies to secondary (and unqualified) ports are only introduced by the application core and secondary/unqualified adapters.</description>
+        <description>Ensures dependencies to secondary (and unqualified) ports are only introduced by the application core and secondary/unqualified adapters within a hexagon.</description>
         <cypher><![CDATA[
           MATCH
-            (port:JMolecules:Architecture:Hexagonal:Port)-[:IMPLEMENTED_BY]->(portType:Type)<-[:DEPENDS_ON]-(dep:Type),
-            (a:Artifact)-[:CONTAINS]->(dep)
+            (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_PORT]->(port:JMolecules:Architecture:Hexagonal:Port),
+            (port)-[:IMPLEMENTED_BY]->(portType:Type)<-[:DEPENDS_ON]-(dep:Type),
+            (a:Artifact)-[:CONTAINS]->(dep),
+            (hexagon)-[:CONTAINS]->(dep)
           WHERE
             port.type IN ["Secondary", "Unqualified"] AND
             NOT (:JMolecules:Architecture:Hexagonal:Adapter{type: "Unqualified"})-[:IMPLEMENTED_BY]->(dep) AND // explicit allowance for unqualified adapters
@@ -107,12 +113,15 @@
     </constraint>
 
     <constraint id="jmolecules-hexagonal:AdapterMustOnlyBeAccessedBySameAdapterType">
+        <requiresConcept refId="jmolecules-hexagonal:Hexagon"/>
         <requiresConcept refId="jmolecules-hexagonal:Adapter"/>
-        <description>Ensures that adapters are only accessed from itself and adapters of the same type. </description>
+        <description>Ensures that adapters are only accessed from itself and adapters of the same type within a hexagon.</description>
         <cypher><![CDATA[
           MATCH
-            (adapter:JMolecules:Architecture:Hexagonal:Adapter)-[:IMPLEMENTED_BY]->(adapterType:Type)<-[:DEPENDS_ON]-(dep:Type),
-            (a:Artifact)-[:CONTAINS]->(dep)
+            (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_ADAPTER]->(adapter:JMolecules:Architecture:Hexagonal:Adapter),
+            (adapter)-[:IMPLEMENTED_BY]->(adapterType:Type)<-[:DEPENDS_ON]-(dep:Type),
+            (a:Artifact)-[:CONTAINS]->(dep),
+            (hexagon)-[:CONTAINS]->(dep)
           WHERE
             NOT (:JMolecules:Architecture:Hexagonal:Adapter{type: adapter.type})-[:IMPLEMENTED_BY]->(dep) AND
             NOT (:JMolecules:Architecture:Hexagonal:Adapter{type: "Unqualified"})-[:IMPLEMENTED_BY]->(dep) AND
@@ -124,12 +133,15 @@
     </constraint>
 
     <constraint id="jmolecules-hexagonal:AdapterMustOnlyBeAccessedBySameAdapter">
+        <requiresConcept refId="jmolecules-hexagonal:Hexagon"/>
         <requiresConcept refId="jmolecules-hexagonal:Adapter"/>
-        <description>Ensures that adapters are only accessed from itself. </description>
+        <description>Ensures that adapters are only accessed from itself within a hexagon.</description>
         <cypher><![CDATA[
           MATCH
-            (adapter:JMolecules:Architecture:Hexagonal:Adapter)-[:IMPLEMENTED_BY]->(adapterType:Type)<-[:DEPENDS_ON]-(dep:Type),
-            (a:Artifact)-[:CONTAINS]->(dep)
+            (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_ADAPTER]->(adapter:JMolecules:Architecture:Hexagonal:Adapter),
+            (adapter)-[:IMPLEMENTED_BY]->(adapterType:Type)<-[:DEPENDS_ON]-(dep:Type),
+            (a:Artifact)-[:CONTAINS]->(dep),
+            (hexagon)-[:CONTAINS]->(dep)
           WHERE
             NOT (adapter)-[:IMPLEMENTED_BY]->(dep) AND 
             NOT a:Test 
@@ -139,12 +151,15 @@
     </constraint>
 
     <constraint id="jmolecules-hexagonal:ApplicationCoreMustOnlyDependOnItself">
+        <requiresConcept refId="jmolecules-hexagonal:Hexagon"/>
         <requiresConcept refId="jmolecules-hexagonal:ApplicationCore"/>
-        <description>Ensures that the application core does not depend on external types (except libraries).</description>
+        <description>Ensures that the application core does not depend on external types (except libraries) within a hexagon.</description>
         <cypher><![CDATA[
           MATCH
-            (core:JMolecules:Architecture:Hexagonal:ApplicationCore)-[:CONTAINS]->(type:Type)-[:DEPENDS_ON]->(dep:Type),
-            (:Artifact)-[:CONTAINS]->(dep)
+            (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_CORE]->(core:JMolecules:Architecture:Hexagonal:ApplicationCore),
+            (core)-[:CONTAINS]->(type:Type)-[:DEPENDS_ON]->(dep:Type),
+            (:Artifact)-[:CONTAINS]->(dep),
+            (hexagon)-[:CONTAINS]->(dep)
           WHERE
             NOT (core)-[:CONTAINS]->(dep)
           RETURN
