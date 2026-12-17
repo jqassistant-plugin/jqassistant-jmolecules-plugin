@@ -14,7 +14,7 @@
               architecturalUnit.name AS ArchitecturalUnitName,
               architecturalUnitType AS ArchitecturalUnitType
             ORDER BY
-              ArchitecturalUnit, ArchitecturalUnitType
+              ArchitecturalUnit, ArchitecturalUnitType.fqn
         ]]></cypher>
     </concept>
 
