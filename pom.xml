@@ -49,7 +49,7 @@
     </licenses>
 
     <properties>
-        <jmolecules.version>2.1.0-SNAPSHOT</jmolecules.version>
+        <jmolecules.version>2.1.0</jmolecules.version>
     </properties>
 
     <dependencies>
