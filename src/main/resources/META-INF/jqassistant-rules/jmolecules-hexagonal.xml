@@ -21,6 +21,7 @@
               (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:CONTAINS]->(type:Java:Type)
             RETURN
               hexagon.id AS Hexagon,
+              hexagon.name AS HexagonName,
               type AS HexagonalType
             ORDER BY
               Hexagon,
