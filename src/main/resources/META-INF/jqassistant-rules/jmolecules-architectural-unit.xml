@@ -1,0 +1,23 @@
+<jqassistant-rules xmlns="http://schema.jqassistant.org/rule/v1.10">
+
+    <group id="jmolecules-architectural-unit:Default">
+        <includeConcept refId="jmolecules-architectural-unit:ArchitecturalUnit" severity="info"/>
+    </group>
+
+    <concept id="jmolecules-architectural-unit:ArchitecturalUnit">
+        <description>Abstract concept that returns all architectural units and their associated Java types.</description>
+        <cypher><![CDATA[
+            MATCH
+              (architecturalUnit:JMolecules:Architecture:ArchitecturalUnit)-[:CONTAINS]->(architecturalUnitType:Java:Type)
+            RETURN
+              architecturalUnit.id AS ArchitecturalUnit,
+              architecturalUnit.name AS ArchitecturalUnitName,
+              architecturalUnitType AS ArchitecturalUnitType
+            ORDER BY
+              ArchitecturalUnit, ArchitecturalUnitType.fqn
+        ]]></cypher>
+    </concept>
+
+
+
+</jqassistant-rules>
