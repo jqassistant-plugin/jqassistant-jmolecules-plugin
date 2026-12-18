@@ -17,11 +17,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.HamcrestCondition.matching;
 import static org.hamcrest.Matchers.contains;
 
-public class PortMustBePartOfApplicationCoreIT extends AbstractJMoleculesPluginIT {
+public class PortMustBePartOfApplicationCoreIT extends AbstractJMoleculesPluginHexagonalIT {
 
     @Test
     public void portMustBePartOfApplicationCore() throws RuleException {
         scanClassesAndPackages(PortOutsideApplicationCore.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:PortMustBePartOfApplicationCore");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         store.beginTransaction();

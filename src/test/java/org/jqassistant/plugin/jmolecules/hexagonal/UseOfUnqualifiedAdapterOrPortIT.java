@@ -18,11 +18,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.HamcrestCondition.matching;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 
-public class UseOfUnqualifiedAdapterOrPortIT extends AbstractJMoleculesPluginIT {
+public class UseOfUnqualifiedAdapterOrPortIT extends AbstractJMoleculesPluginHexagonalIT {
 
     @Test
     public void useOfUnqualifiedAdapterOrPort() throws RuleException {
         scanClassesAndPackages(Adapter.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:UseOfUnqualifiedAdapterOrPort");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         store.beginTransaction();

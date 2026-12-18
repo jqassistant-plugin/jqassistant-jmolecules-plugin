@@ -1,0 +1,7 @@
+<jqassistant-rules xmlns="http://schema.jqassistant.org/rule/v2.9">
+
+    <group id="jmolecules-hexagonal-test:SingleHexagonGroup">
+        <includeConcept refId="jmolecules-hexagonal:GlobalHexagon"/>
+    </group>
+
+</jqassistant-rules>

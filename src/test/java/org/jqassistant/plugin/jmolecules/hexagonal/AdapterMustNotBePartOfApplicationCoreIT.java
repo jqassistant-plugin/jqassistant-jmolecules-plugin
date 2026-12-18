@@ -7,8 +7,10 @@ import com.buschmais.jqassistant.core.rule.api.model.RuleException;
 import com.buschmais.jqassistant.plugin.java.api.model.TypeDescriptor;
 import org.jqassistant.plugin.jmolecules.AbstractJMoleculesPluginIT;
 import org.jqassistant.plugin.jmolecules.set.violation.hexagonal1.adapterMustNotBePartOfApplicationCore.AdapterInApplicationCore;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,11 +19,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.HamcrestCondition.matching;
 import static org.hamcrest.Matchers.contains;
 
-public class AdapterMustNotBePartOfApplicationCoreIT extends AbstractJMoleculesPluginIT {
+public class AdapterMustNotBePartOfApplicationCoreIT extends AbstractJMoleculesPluginHexagonalIT {
 
     @Test
     public void adapterMustNotBePartOfApplicationCore() throws RuleException {
         scanClassesAndPackages(AdapterInApplicationCore.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:AdapterMustNotBePartOfApplicationCore");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         store.beginTransaction();

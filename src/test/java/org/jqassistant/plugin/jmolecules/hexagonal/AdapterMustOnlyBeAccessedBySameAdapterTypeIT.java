@@ -18,11 +18,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.HamcrestCondition.matching;
 import static org.hamcrest.Matchers.*;
 
-public class AdapterMustOnlyBeAccessedBySameAdapterTypeIT extends AbstractJMoleculesPluginIT {
+public class AdapterMustOnlyBeAccessedBySameAdapterTypeIT extends AbstractJMoleculesPluginHexagonalIT {
 
     @Test
     public void adapterMustOnlyBeAccessedBySameAdapterType() throws RuleException {
         scanClassesAndPackages(Adapter.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:AdapterMustOnlyBeAccessedBySameAdapterType");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         store.beginTransaction();
@@ -58,6 +59,7 @@ public class AdapterMustOnlyBeAccessedBySameAdapterTypeIT extends AbstractJMolec
     @Test
     public void adapterMustOnlyBeAccessedBySameAdapter() throws RuleException {
         scanClassesAndPackages(Adapter.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:AdapterMustOnlyBeAccessedBySameAdapter");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         store.beginTransaction();

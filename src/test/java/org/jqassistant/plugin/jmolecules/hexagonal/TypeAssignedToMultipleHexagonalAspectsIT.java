@@ -19,11 +19,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.HamcrestCondition.matching;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 
-public class TypeAssignedToMultipleHexagonalAspectsIT extends AbstractJMoleculesPluginIT {
+public class TypeAssignedToMultipleHexagonalAspectsIT extends AbstractJMoleculesPluginHexagonalIT {
 
     @Test
     public void typeAssignedToMultipleHexagonalAspects() throws RuleException {
         scanClassesAndPackages(AdapterAndPort.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:TypeAssignedToMultipleHexagonalAspects");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         assertThat(constraintResult.getRows().size()).isEqualTo(3);
