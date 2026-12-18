@@ -3,6 +3,7 @@ package org.jqassistant.plugin.jmolecules;
 import com.buschmais.jqassistant.plugin.java.api.scanner.JavaScope;
 import com.buschmais.jqassistant.plugin.java.test.AbstractJavaPluginIT;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 

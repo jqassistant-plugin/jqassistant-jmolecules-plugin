@@ -11,13 +11,14 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class HexagonalIT extends AbstractJMoleculesPluginIT {
+public class HexagonalIT extends AbstractJMoleculesPluginHexagonalIT {
 
-    private final String hexagonName = "default_hexagon";
+    private final String hexagonName = "global hexagon";
 
     @Test
     public void applicationCoreType() throws RuleException {
         scanClassesAndPackages(HexagonalApp.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         assertThat(applyConcept("jmolecules-hexagonal:ApplicationCoreType").getStatus()).isEqualTo(Result.Status.SUCCESS);
         store.beginTransaction();
 
@@ -35,6 +36,7 @@ public class HexagonalIT extends AbstractJMoleculesPluginIT {
     @Test
     public void applicationCorePackage() throws RuleException {
         scanClassesAndPackages(HexagonalApp.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         assertThat(applyConcept("jmolecules-hexagonal:ApplicationCorePackage").getStatus()).isEqualTo(Result.Status.SUCCESS);
         store.beginTransaction();
         TestResult result = query("MATCH (h:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_CORE]->(:JMolecules:Architecture:Hexagonal:ApplicationCore)-[:CONTAINS]->(t:Type) RETURN t, h.name AS hexagonName ORDER BY toLower(t.name)");
@@ -71,6 +73,7 @@ public class HexagonalIT extends AbstractJMoleculesPluginIT {
     @Test
     public void portType() throws RuleException {
         scanClassesAndPackages(HexagonalApp.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         assertThat(applyConcept("jmolecules-hexagonal:PortType").getStatus()).isEqualTo(Result.Status.SUCCESS);
         store.beginTransaction();
         TestResult unqualifiedTypes = query("MATCH (h:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_PORT]->(p:JMolecules:Architecture:Hexagonal:Port{type: 'Unqualified'})-[:IMPLEMENTED_BY]->(t:Type) RETURN h.name AS hexagonName, t.name AS type, p.name AS port, p.description AS description ORDER BY toLower(t.name)");
@@ -132,6 +135,7 @@ public class HexagonalIT extends AbstractJMoleculesPluginIT {
     @Test
     public void portPackage() throws RuleException {
         scanClassesAndPackages(HexagonalApp.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         assertThat(applyConcept("jmolecules-hexagonal:PortPackage").getStatus()).isEqualTo(Result.Status.SUCCESS);
         store.beginTransaction();
         TestResult unqualifiedTypes = query("MATCH (h:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_PORT]->(p:JMolecules:Architecture:Hexagonal:Port{type: 'Unqualified'})-[:IMPLEMENTED_BY]->(t:Type) RETURN h.name AS hexagonName, t.name AS type, p.name AS port, p.description AS description ORDER BY toLower(t.name)");
@@ -181,6 +185,7 @@ public class HexagonalIT extends AbstractJMoleculesPluginIT {
     @Test
     public void adapterType() throws RuleException {
         scanClassesAndPackages(HexagonalApp.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         assertThat(applyConcept("jmolecules-hexagonal:AdapterType").getStatus()).isEqualTo(Result.Status.SUCCESS);
         store.beginTransaction();
         TestResult unqualifiedTypes = query("MATCH (h:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_ADAPTER]->(a:JMolecules:Architecture:Hexagonal:Adapter{type: 'Unqualified'})-[:IMPLEMENTED_BY]->(t:Type) RETURN h.name AS hexagonName, t.name AS type, a.name AS adapter, a.description AS description ORDER BY toLower(t.name)");
@@ -242,6 +247,7 @@ public class HexagonalIT extends AbstractJMoleculesPluginIT {
     @Test
     public void adapterPackage() throws RuleException {
         scanClassesAndPackages(HexagonalApp.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         assertThat(applyConcept("jmolecules-hexagonal:AdapterPackage").getStatus()).isEqualTo(Result.Status.SUCCESS);
         store.beginTransaction();
         TestResult unqualifiedTypes = query("MATCH (h:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:HAS_ADAPTER]->(a:JMolecules:Architecture:Hexagonal:Adapter{type: 'Unqualified'})-[:IMPLEMENTED_BY]->(t:Type) RETURN h.name AS hexagonName, t.name AS type, a.name AS adapter, a.description AS description ORDER BY toLower(t.name)");

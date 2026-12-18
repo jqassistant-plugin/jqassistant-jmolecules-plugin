@@ -17,11 +17,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.HamcrestCondition.matching;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 
-public class ApplicationCoreMustOnlyDependOnItselfIT extends AbstractJMoleculesPluginIT {
+public class ApplicationCoreMustOnlyDependOnItselfIT extends AbstractJMoleculesPluginHexagonalIT {
 
     @Test
     public void applicationCoreMustOnlyDependOnItself() throws RuleException {
         scanClassesAndPackages(ApplicationCoreType.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:ApplicationCoreMustOnlyDependOnItself");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         store.beginTransaction();

@@ -1,0 +1,17 @@
+<jqassistant-rules xmlns="http://schema.jqassistant.org/rule/v2.9">
+
+    <group id="jmolecules-hexagonal:SingleHexagonStrict">
+        <includeConstraint refId="jmolecules-hexagonal:TypeAssignedToMultipleHexagonalAspects"/>
+        <includeConstraint refId="jmolecules-hexagonal:PortMustBePartOfApplicationCore"/>
+        <includeConstraint refId="jmolecules-hexagonal:AdapterMustNotBePartOfApplicationCore"/>
+        <includeConstraint refId="jmolecules-hexagonal:IllegalAccessToPrimaryPort"/>
+        <includeConstraint refId="jmolecules-hexagonal:IllegalAccessToSecondaryPort"/>
+        <includeConstraint refId="jmolecules-hexagonal:AdapterMustOnlyBeAccessedBySameAdapterType"/>
+        <includeConstraint refId="jmolecules-hexagonal:AdapterMustOnlyBeAccessedBySameAdapter"/>
+        <includeConstraint refId="jmolecules-hexagonal:ApplicationCoreMustOnlyDependOnItself"/>
+        <includeConstraint refId="jmolecules-hexagonal:UseOfUnqualifiedAdapterOrPort"/>
+
+        <includeGroup refId="jmolecules-hexagonal:SingleHexagonDefault"/>
+    </group>
+
+</jqassistant-rules>

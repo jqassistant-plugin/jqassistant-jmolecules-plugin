@@ -17,11 +17,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.HamcrestCondition.matching;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 
-public class IllegalAccessToPrimaryPortIT extends AbstractJMoleculesPluginIT {
+public class IllegalAccessToPrimaryPortIT extends AbstractJMoleculesPluginHexagonalIT {
 
     @Test
     public void illegalAccessToPrimaryPort() throws RuleException {
         scanClassesAndPackages(PrimaryPort.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:IllegalAccessToPrimaryPort");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         store.beginTransaction();

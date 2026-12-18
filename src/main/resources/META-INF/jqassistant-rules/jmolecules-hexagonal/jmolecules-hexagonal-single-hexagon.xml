@@ -1,0 +1,47 @@
+<jqassistant-rules xmlns="http://schema.jqassistant.org/rule/v2.9">
+
+    <group id="jmolecules-hexagonal:SingleHexagonDefault">
+        <includeConcept refId="jmolecules-hexagonal:ApplicationCoreType" severity="info"/>
+        <includeConcept refId="jmolecules-hexagonal:ApplicationCorePackage" severity="info"/>
+
+        <includeConcept refId="jmolecules-hexagonal:PortType" severity="info"/>
+        <includeConcept refId="jmolecules-hexagonal:PortPackage" severity="info"/>
+
+        <includeConcept refId="jmolecules-hexagonal:AdapterType" severity="info"/>
+        <includeConcept refId="jmolecules-hexagonal:AdapterPackage" severity="info"/>
+
+        <includeConcept refId="jmolecules-hexagonal:ApplicationCoreHasPort" severity="info"/>
+        <includeConcept refId="jmolecules-hexagonal:AggregateDependencies" severity="info"/>
+
+        <includeConcept refId="jmolecules-hexagonal:GlobalHexagon"/>
+    </group>
+
+    <concept id="jmolecules-hexagonal:GlobalHexagon">
+        <providesConcept refId="jmolecules-architectural-unit:ArchitecturalUnit" activation="if-required"/>
+        <providesConcept refId="jmolecules-hexagonal:Hexagon" activation="if-required"/>
+        <description>
+            Creates a single global hexagon containing all types of the application.
+        </description>
+        <cypher><![CDATA[
+            MATCH
+              (:Artifact)-[:CONTAINS]->(hexagonalType:Java:Type)
+            MERGE
+              (globalHexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon {id: 'global', name: 'global hexagon', description: 'Global hexagon containing all types of the application'})
+            MERGE
+              (globalHexagon)-[:CONTAINS]->(hexagonalType)
+            WITH
+              globalHexagon, hexagonalType, [(hexagonalType)-[:DECLARES*]->(inner:Type:Java) | inner] AS inners
+            FOREACH (inner IN inners |
+              MERGE
+                (globalHexagon)-[:CONTAINS]->(inner)
+            )
+            RETURN
+              globalHexagon.id AS Hexagon,
+              globalHexagon.name AS HexagonName,
+              hexagonalType AS HexagonalType
+            ORDER BY
+              HexagonalType.fqn
+        ]]></cypher>
+    </concept>
+
+</jqassistant-rules>

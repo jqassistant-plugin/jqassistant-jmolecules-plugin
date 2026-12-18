@@ -1,0 +1,61 @@
+<jqassistant-rules xmlns="http://schema.jqassistant.org/rule/v2.9">
+
+    <group id="jmolecules-hexagonal:MultiHexagonDefault">
+        <includeConcept refId="jmolecules-hexagonal:ApplicationCoreType" severity="info"/>
+        <includeConcept refId="jmolecules-hexagonal:ApplicationCorePackage" severity="info"/>
+
+        <includeConcept refId="jmolecules-hexagonal:PortType" severity="info"/>
+        <includeConcept refId="jmolecules-hexagonal:PortPackage" severity="info"/>
+
+        <includeConcept refId="jmolecules-hexagonal:AdapterType" severity="info"/>
+        <includeConcept refId="jmolecules-hexagonal:AdapterPackage" severity="info"/>
+
+        <includeConcept refId="jmolecules-hexagonal:ApplicationCoreHasPort" severity="info"/>
+        <includeConcept refId="jmolecules-hexagonal:AggregateDependencies" severity="info"/>
+
+        <includeConcept refId="jmolecules-hexagonal:HexagonPackage"/>
+    </group>
+
+    <concept id="jmolecules-hexagonal:HexagonPackage">
+        <providesConcept refId="jmolecules-architectural-unit:ArchitecturalUnit" activation="if-required"/>
+        <providesConcept refId="jmolecules-hexagonal:Hexagon" activation="if-required"/>
+        <description>Identifies packages annotated by '@org.jmolecules.architecture.hexagonal.Hexagon' as hexagons.</description>
+        <cypher><![CDATA[
+            MATCH
+              (hexagonPackage:Java:Package)-[:CONTAINS]->(packageInfo:Java:Type),
+              (packageInfo)-[:ANNOTATED_BY]->(annotation:Java:Annotation)-[:OF_TYPE]->(:Java:Type {fqn: 'org.jmolecules.architecture.hexagonal.Hexagon'})
+            MATCH
+              (hexagonPackage)-[:CONTAINS*]->(hexagonalType:Java:Type)
+            OPTIONAL MATCH
+              (annotation)-[:HAS]->(id:Value {name: "id"})
+            OPTIONAL MATCH
+              (annotation)-[:HAS]->(name:Value {name: "name"})
+            OPTIONAL MATCH
+              (annotation)-[:HAS]->(description:Value {name: "description"})
+            WITH
+              hexagonPackage,
+              hexagonalType,
+              coalesce(id.value, hexagonPackage.fqn) AS id,
+              coalesce(name.value, hexagonPackage.name) AS name,
+              coalesce(description.value, "") AS description
+            MERGE
+              (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon {id: id, name: name, description: description})
+            MERGE
+              (hexagon)-[:CONTAINS]->(hexagonalType)
+            WITH
+              hexagon, hexagonalType, [(hexagonalType)-[:DECLARES*]->(inner:Type:Java) | inner] AS inners
+            FOREACH (inner IN inners |
+              MERGE
+                (hexagon)-[:CONTAINS]->(inner)
+            )
+            RETURN
+              hexagon.id AS Hexagon,
+              hexagon.name AS HexagonName,
+              hexagonalType AS HexagonalType
+            ORDER BY
+              Hexagon,
+              HexagonalType.fqn
+        ]]></cypher>
+    </concept>
+
+</jqassistant-rules>

@@ -20,11 +20,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.HamcrestCondition.matching;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 
-public class IllegalAccessToSecondaryPortIT extends AbstractJMoleculesPluginIT {
+public class IllegalAccessToSecondaryPortIT extends AbstractJMoleculesPluginHexagonalIT {
 
     @Test
     public void illegalAccessToSecondaryPort() throws RuleException {
         scanClassesAndPackages(SecondaryPort.class);
+        executeGroup("jmolecules-hexagonal-test:SingleHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:IllegalAccessToSecondaryPort");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         store.beginTransaction();

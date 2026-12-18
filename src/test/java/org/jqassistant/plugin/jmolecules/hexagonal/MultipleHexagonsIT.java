@@ -14,14 +14,22 @@ import org.jqassistant.plugin.jmolecules.set.hexagonal.multiple_hexagons.hexagon
 import org.jqassistant.plugin.jmolecules.set.hexagonal.multiple_hexagons.hexagon_a.HexagonASecondaryPortType;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
+
 import static com.buschmais.jqassistant.plugin.java.test.assertj.TypeDescriptorCondition.typeDescriptor;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class MultipleHexagonsIT extends AbstractJMoleculesPluginIT {
+public class MultipleHexagonsIT extends AbstractJMoleculesPluginHexagonalIT {
+
+    @Override
+    protected File getRuleDirectory() {
+        return new File(getClassesDirectory(this.getClass()), "rules/multi-hexagon");
+    }
 
     @Test
     public void illegalAccessToPrimaryPort() throws RuleException {
         scanClassesAndPackages(MultipleHexagonApp.class);
+        executeGroup("jmolecules-hexagonal-test:MultiHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:IllegalAccessToPrimaryPort");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         assertThat(constraintResult.getRows().size()).isEqualTo(1);
@@ -40,6 +48,7 @@ public class MultipleHexagonsIT extends AbstractJMoleculesPluginIT {
     @Test
     public void illegalAccessToSecondaryPort() throws RuleException {
         scanClassesAndPackages(MultipleHexagonApp.class);
+        executeGroup("jmolecules-hexagonal-test:MultiHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:IllegalAccessToSecondaryPort");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         assertThat(constraintResult.getRows().size()).isEqualTo(1);
@@ -58,6 +67,7 @@ public class MultipleHexagonsIT extends AbstractJMoleculesPluginIT {
     @Test
     public void adapterMustOnlyBeAccessedBySameAdapter() throws RuleException {
         scanClassesAndPackages(MultipleHexagonApp.class);
+        executeGroup("jmolecules-hexagonal-test:MultiHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:AdapterMustOnlyBeAccessedBySameAdapter");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         assertThat(constraintResult.getRows().size()).isEqualTo(1);
@@ -76,6 +86,7 @@ public class MultipleHexagonsIT extends AbstractJMoleculesPluginIT {
     @Test
     public void adapterMustOnlyBeAccessedBySameAdapterType() throws RuleException {
         scanClassesAndPackages(MultipleHexagonApp.class);
+        executeGroup("jmolecules-hexagonal-test:MultiHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:AdapterMustOnlyBeAccessedBySameAdapterType");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         assertThat(constraintResult.getRows().size()).isEqualTo(1);
@@ -94,6 +105,7 @@ public class MultipleHexagonsIT extends AbstractJMoleculesPluginIT {
     @Test
     public void applicationCoreMustOnlyDependOnItself() throws RuleException {
         scanClassesAndPackages(MultipleHexagonApp.class);
+        executeGroup("jmolecules-hexagonal-test:MultiHexagonGroup");
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:ApplicationCoreMustOnlyDependOnItself");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
         assertThat(constraintResult.getRows().size()).isEqualTo(1);

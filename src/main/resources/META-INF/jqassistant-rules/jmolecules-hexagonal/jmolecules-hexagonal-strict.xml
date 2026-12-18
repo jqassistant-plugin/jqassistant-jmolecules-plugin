@@ -1,22 +1,8 @@
-<jqassistant-rules xmlns="http://schema.jqassistant.org/rule/v1.10">
-
-    <group id="jmolecules-hexagonal:Strict">
-        <includeConstraint refId="jmolecules-hexagonal:TypeAssignedToMultipleHexagonalAspects"/>
-        <includeConstraint refId="jmolecules-hexagonal:PortMustBePartOfApplicationCore"/>
-        <includeConstraint refId="jmolecules-hexagonal:AdapterMustNotBePartOfApplicationCore"/>
-        <includeConstraint refId="jmolecules-hexagonal:IllegalAccessToPrimaryPort"/>
-        <includeConstraint refId="jmolecules-hexagonal:IllegalAccessToSecondaryPort"/>
-        <includeConstraint refId="jmolecules-hexagonal:AdapterMustOnlyBeAccessedBySameAdapterType"/>
-        <includeConstraint refId="jmolecules-hexagonal:AdapterMustOnlyBeAccessedBySameAdapter"/>
-        <includeConstraint refId="jmolecules-hexagonal:ApplicationCoreMustOnlyDependOnItself"/>
-        <includeConstraint refId="jmolecules-hexagonal:UseOfUnqualifiedAdapterOrPort"/>
-
-        <includeGroup refId="jmolecules-hexagonal:Default"/>
-    </group>
+<jqassistant-rules xmlns="http://schema.jqassistant.org/rule/v2.9">
 
     <constraint id="jmolecules-hexagonal:TypeAssignedToMultipleHexagonalAspects">
         <requiresConcept refId="jmolecules-hexagonal:Adapter"/>
-        <requiresConcept refId="jmolecules-hexagonal:Port"/>        
+        <requiresConcept refId="jmolecules-hexagonal:Port"/>
         <description>Ensures that each type is assigned to either port or an adapter.</description>
         <cypher><![CDATA[
           MATCH
@@ -143,8 +129,8 @@
             (a:Artifact)-[:CONTAINS]->(dep),
             (hexagon)-[:CONTAINS]->(dep)
           WHERE
-            NOT (adapter)-[:IMPLEMENTED_BY]->(dep) AND 
-            NOT a:Test 
+            NOT (adapter)-[:IMPLEMENTED_BY]->(dep) AND
+            NOT a:Test
           RETURN
             dep AS IllegalDependent, adapterType AS Adapter
         ]]></cypher>

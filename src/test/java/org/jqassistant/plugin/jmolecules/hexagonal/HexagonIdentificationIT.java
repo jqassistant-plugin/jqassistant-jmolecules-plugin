@@ -5,11 +5,14 @@ import com.buschmais.jqassistant.core.report.api.model.Row;
 import com.buschmais.jqassistant.core.rule.api.model.Concept;
 import com.buschmais.jqassistant.core.rule.api.model.RuleException;
 import com.buschmais.jqassistant.plugin.java.api.model.TypeDescriptor;
+import com.buschmais.jqassistant.plugin.java.api.scanner.JavaScope;
 import org.jqassistant.plugin.jmolecules.AbstractJMoleculesPluginIT;
 import org.jqassistant.plugin.jmolecules.set.hexagonal.hexagon_with_overridden_attributes.HexagonTypeA;
 import org.jqassistant.plugin.jmolecules.set.hexagonal.hexagon_with_overridden_attributes.HexagonTypeB;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -17,11 +20,17 @@ import java.util.stream.Collectors;
 import static com.buschmais.jqassistant.plugin.java.test.assertj.TypeDescriptorCondition.typeDescriptor;
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
+public class HexagonIdentificationIT extends AbstractJMoleculesPluginHexagonalIT {
+
+    @Override
+    protected File getRuleDirectory() {
+        return new File(getClassesDirectory(this.getClass()), "rules/multi-hexagon");
+    }
 
     @Test
     public void hexagonPackageWithOverriddenAttributes() throws RuleException {
         scanClassesAndPackages(HexagonTypeA.class);
+        executeGroup("jmolecules-hexagonal-test:MultiHexagonGroup");
         Result<Concept> conceptResult = applyConcept("jmolecules-hexagonal:HexagonPackage");
         List<Row> resultRows = conceptResult.getRows();
         store.beginTransaction();
@@ -44,6 +53,7 @@ public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
     @Test
     public void hexagon() throws RuleException {
         scanClassesAndPackages(HexagonTypeA.class);
+        executeGroup("jmolecules-hexagonal-test:MultiHexagonGroup");
         Result<Concept> conceptResult = applyConcept("jmolecules-hexagonal:Hexagon");
         List<Row> resultRows = conceptResult.getRows();
         store.beginTransaction();
@@ -66,6 +76,7 @@ public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
     @Test
     public void architecturalUnit() throws RuleException {
         scanClassesAndPackages(HexagonTypeA.class);
+        executeGroup("jmolecules-hexagonal-test:MultiHexagonGroup");
         Result<Concept> conceptResult = applyConcept("jmolecules-architectural-unit:ArchitecturalUnit");
         List<Row> resultRows = conceptResult.getRows();
         store.beginTransaction();
