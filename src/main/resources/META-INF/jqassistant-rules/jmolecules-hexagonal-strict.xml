@@ -2,6 +2,7 @@
 
     <group id="jmolecules-hexagonal:Strict">
         <includeConstraint refId="jmolecules-hexagonal:TypeAssignedToMultipleHexagonalAspects"/>
+        <includeConstraint refId="jmolecules-hexagonal:TypeNotAssignedToHexagonalAspect" severity="minor"/>
         <includeConstraint refId="jmolecules-hexagonal:PortMustBePartOfApplicationCore"/>
         <includeConstraint refId="jmolecules-hexagonal:AdapterMustNotBePartOfApplicationCore"/>
         <includeConstraint refId="jmolecules-hexagonal:IllegalAccessToPrimaryPort"/>
@@ -12,6 +13,7 @@
         <includeConstraint refId="jmolecules-hexagonal:UseOfUnqualifiedAdapterOrPort"/>
 
         <includeGroup refId="jmolecules-hexagonal:Default"/>
+        <includeGroup refId="jmolecules-architectural-unit:Strict"/>
     </group>
 
     <constraint id="jmolecules-hexagonal:TypeAssignedToMultipleHexagonalAspects">
@@ -33,6 +35,29 @@
             size(Aspects) > 1
           RETURN
             type AS Type, Aspects AS ImplementedAspects
+        ]]></cypher>
+    </constraint>
+
+    <constraint id="jmolecules-hexagonal:TypeNotAssignedToHexagonalAspect">
+        <requiresConcept refId="jmolecules-hexagonal:Hexagon"/>
+        <requiresConcept refId="jmolecules-hexagonal:Adapter"/>
+        <requiresConcept refId="jmolecules-hexagonal:Port"/>
+        <requiresConcept refId="jmolecules-hexagonal:ApplicationCore"/>
+        <description>Ensures that each type is assigned to at least one hexagonal aspect.</description>
+        <cypher><![CDATA[
+            MATCH
+              (artifact:Artifact)-[:CONTAINS]->(unassignedHexagonalType:Java:Type),
+              (:JMolecules:Architecture:Hexagonal:Hexagon)-[:CONTAINS]->(unassignedHexagonalType)
+            WHERE NOT (
+              artifact:Test OR
+              (:JMolecules:Architecture:Hexagonal:Port)-[:IMPLEMENTED_BY]->(unassignedHexagonalType) OR
+              (:JMolecules:Architecture:Hexagonal:Adapter)-[:IMPLEMENTED_BY]->(unassignedHexagonalType) OR
+              (:JMolecules:Architecture:Hexagonal:ApplicationCore)-[:CONTAINS]->(unassignedHexagonalType)
+            )
+            RETURN
+              unassignedHexagonalType AS UnassignedHexagonalType
+            ORDER BY
+              unassignedHexagonalType.fqn
         ]]></cypher>
     </constraint>
 
