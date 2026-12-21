@@ -43,7 +43,7 @@
         <requiresConcept refId="jmolecules-hexagonal:Adapter"/>
         <requiresConcept refId="jmolecules-hexagonal:Port"/>
         <requiresConcept refId="jmolecules-hexagonal:ApplicationCore"/>
-        <description>Ensures that each type is assigned to at least one hexagonal aspect.</description>
+        <description>Ensures that each type within a hexagon is assigned to at least one hexagonal aspect.</description>
         <cypher><![CDATA[
             MATCH
               (artifact:Artifact)-[:CONTAINS]->(unassignedHexagonalType:Java:Type),
