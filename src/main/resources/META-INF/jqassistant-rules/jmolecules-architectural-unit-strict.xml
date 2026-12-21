@@ -1,0 +1,45 @@
+<jqassistant-rules xmlns="http://schema.jqassistant.org/rule/v2.9">
+
+    <group id="jmolecules-architectural-unit:Strict">
+        <includeConstraint refId="jmolecules-architectural-unit:TypeAssignedToMultipleArchitecturalUnits"/>
+        <includeConstraint refId="jmolecules-architectural-unit:TypeNotAssignedToArchitecturalUnit" severity="minor"/>
+        <includeGroup refId="jmolecules-architectural-unit:Default"/>
+    </group>
+
+    <constraint id="jmolecules-architectural-unit:TypeAssignedToMultipleArchitecturalUnits">
+        <requiresConcept refId="jmolecules-architectural-unit:ArchitecturalUnit"/>
+        <description>Ensures that each type is assigned to at most one architectural unit.</description>
+        <cypher><![CDATA[
+            MATCH
+              (architecturalUnit:JMolecules:Architecture:ArchitecturalUnit)-[:CONTAINS]->(assignedJavaType:Java:Type)
+            WITH
+              assignedJavaType,
+              collect({architecturalUnitId: architecturalUnit.id, architecturalUnitName: architecturalUnit.name}) AS ArchitecturalUnits
+            WHERE
+              size(ArchitecturalUnits) > 1
+            RETURN
+              assignedJavaType AS AssignedJavaType,
+              ArchitecturalUnits
+            ORDER BY
+              assignedJavaType.fqn
+        ]]></cypher>
+    </constraint>
+
+    <constraint id="jmolecules-architectural-unit:TypeNotAssignedToArchitecturalUnit">
+        <requiresConcept refId="jmolecules-architectural-unit:ArchitecturalUnit"/>
+        <description>Ensures that each type is assigned to at least one architectural unit.</description>
+        <cypher><![CDATA[
+            MATCH
+              (artifact:Artifact)-[:CONTAINS]->(unassignedType:Java:Type)
+            WHERE NOT (
+              artifact:Test OR
+              (:JMolecules:Architecture:ArchitecturalUnit)-[:CONTAINS]->(unassignedType)
+            )
+            RETURN
+              unassignedType AS UnassignedType
+            ORDER BY
+              unassignedType.fqn
+        ]]></cypher>
+    </constraint>
+
+</jqassistant-rules>
