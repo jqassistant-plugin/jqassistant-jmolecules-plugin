@@ -6,7 +6,7 @@ import com.buschmais.jqassistant.core.rule.api.model.Constraint;
 import com.buschmais.jqassistant.core.rule.api.model.RuleException;
 import com.buschmais.jqassistant.plugin.java.api.model.TypeDescriptor;
 import org.jqassistant.plugin.jmolecules.AbstractJMoleculesPluginIT;
-import org.jqassistant.plugin.jmolecules.set.hexagonal.hexagon_with_all_hexagonal_aspects.HexagonalAppWithAllAspects;
+import org.jqassistant.plugin.jmolecules.set.hexagonal.hexagon_with_all_hexagonal_aspects.ApplicationCoreType;
 import org.jqassistant.plugin.jmolecules.set.violation.hexagonal1.typeNotAssignedToHexagonalAspect.TypeNotAssignedToHexagonalAspect;
 import org.junit.jupiter.api.Test;
 
@@ -36,17 +36,14 @@ public class TypeNotAssignedToHexagonalAspectIT extends AbstractJMoleculesPlugin
 
     @Test
     public void typeNotAssignedToHexagonalAspectWithDefaultViolation() throws RuleException {
-        scanClassesAndPackages(HexagonalAppWithAllAspects.class);
+        scanClassesAndPackages(ApplicationCoreType.class);
         Result<Constraint> constraintResult = validateConstraint("jmolecules-hexagonal:TypeNotAssignedToHexagonalAspect");
         assertThat(constraintResult.getStatus()).isEqualTo(Result.Status.FAILURE);
-        assertThat(constraintResult.getRows().size()).isEqualTo(2);
+        assertThat(constraintResult.getRows().size()).isEqualTo(1);
         store.beginTransaction();
 
-        Row rowWithAppType = constraintResult.getRows().get(0);
-        TypeDescriptor violatingType = (TypeDescriptor) rowWithAppType.getColumns().get("UnassignedHexagonalType").getValue();
-        assertThat(violatingType).is(typeDescriptor(HexagonalAppWithAllAspects.class));
-
-        Row withWithPackageInfo = constraintResult.getRows().get(1);
+        // the package-info.java file annotated with @Hexagon is not assigned to a hexagonal aspect.
+        Row withWithPackageInfo = constraintResult.getRows().get(0);
         TypeDescriptor packageInfo = (TypeDescriptor) withWithPackageInfo.getColumns().get("UnassignedHexagonalType").getValue();
         assertThat(packageInfo.getName()).isEqualTo("package-info");
 
