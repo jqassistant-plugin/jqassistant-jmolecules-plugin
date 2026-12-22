@@ -8,6 +8,8 @@ import com.buschmais.jqassistant.plugin.java.api.model.TypeDescriptor;
 import org.jqassistant.plugin.jmolecules.AbstractJMoleculesPluginIT;
 import org.jqassistant.plugin.jmolecules.set.hexagonal.hexagon_with_overridden_attributes.HexagonTypeA;
 import org.jqassistant.plugin.jmolecules.set.hexagonal.hexagon_with_overridden_attributes.HexagonTypeB;
+import org.jqassistant.plugin.jmolecules.set.hexagonal.split_hexagon.part_a.ApplicationCoreTypeA;
+import org.jqassistant.plugin.jmolecules.set.hexagonal.split_hexagon.part_b.ApplicationCoreTypeB;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -107,5 +109,20 @@ public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
         assertThat(typesOfHexagon).haveExactly(1, typeDescriptor(HexagonTypeA.InnerClassOfHexagonTypeA.class));
         assertThat(typesOfHexagon).haveExactly(1, typeDescriptor(HexagonTypeB.class));
         assertThat(typesOfHexagon.get(3).getName()).isEqualTo("package-info");
+    }
+
+    @Test
+    public void splitHexagon() throws RuleException {
+        scanClassesAndPackages(ApplicationCoreTypeA.class);
+        scanClassesAndPackages(ApplicationCoreTypeB.class);
+        Result<Concept> conceptResult = applyConcept("jmolecules-hexagonal:Hexagon");
+        final List<Row> resultRows = conceptResult.getRows();
+        store.beginTransaction();
+        assertThat(conceptResult.getStatus()).isEqualTo(Result.Status.SUCCESS);
+        assertThat(resultRows).hasSize(4); // The two actual types and the two package-info files
+        final List<String> hexagonIds = query("MATCH (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon {id: \"split_hexagon\"}) RETURN hexagon.id").getColumn("hexagon.id");
+        // TODO FIXME: This fails, because there are two nodes in the graph having the same ID. See https://github.com/jqassistant-plugin/jqassistant-jmolecules-plugin/issues/60
+        assertThat(hexagonIds).containsExactly("split_hexagon");
+        store.commitTransaction();
     }
 }
