@@ -11,7 +11,7 @@
               (architecturalUnit:JMolecules:Architecture:ArchitecturalUnit)-[:CONTAINS]->(architecturalUnitType:Java:Type)
             RETURN
               architecturalUnit.id AS ArchitecturalUnit,
-              architecturalUnit.name AS ArchitecturalUnitName,
+              architecturalUnit.names AS ArchitecturalUnitNames,
               architecturalUnitType AS ArchitecturalUnitType
             ORDER BY
               ArchitecturalUnit, ArchitecturalUnitType.fqn

@@ -33,7 +33,7 @@ public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
                 .map(r -> r.getColumns().get("Hexagon").getLabel())
                 .collect(Collectors.toList());
         List<String> hexagonNames = resultRows.stream()
-                .map(r -> r.getColumns().get("HexagonName").getLabel())
+                .map(r -> r.getColumns().get("HexagonNames").getLabel())
                 .collect(Collectors.toList());
         List<TypeDescriptor> hexagonTypes = resultRows.stream()
                 .map(r -> (TypeDescriptor) r.getColumns().get("HexagonalType").getValue())
@@ -55,7 +55,7 @@ public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
                 .map(r -> r.getColumns().get("Hexagon").getLabel())
                 .collect(Collectors.toList());
         List<String> hexagonNames = resultRows.stream()
-                .map(r -> r.getColumns().get("HexagonName").getLabel())
+                .map(r -> r.getColumns().get("HexagonNames").getLabel())
                 .collect(Collectors.toList());
         List<TypeDescriptor> hexagonTypes = resultRows.stream()
                 .map(r -> (TypeDescriptor) r.getColumns().get("HexagonalType").getValue())
@@ -77,7 +77,7 @@ public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
                 .map(r -> r.getColumns().get("ArchitecturalUnit").getLabel())
                 .collect(Collectors.toList());
         List<String> architecturalUnitNames = resultRows.stream()
-                .map(r -> r.getColumns().get("ArchitecturalUnitName").getLabel())
+                .map(r -> r.getColumns().get("ArchitecturalUnitNames").getLabel())
                 .collect(Collectors.toList());
         List<TypeDescriptor> architecturalUnitTypes = resultRows.stream()
                 .map(r -> (TypeDescriptor) r.getColumns().get("ArchitecturalUnitType").getValue())
@@ -97,11 +97,10 @@ public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
     }
 
     private void assertHexagonAttributesInResultGraph() {
-        List<Map<String, Object>> hexagons = query("MATCH (h:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon) RETURN h.id AS id, h.name AS name, h.description AS description").getRows();
+        List<Map<String, Object>> hexagons = query("MATCH (h:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon) RETURN h.id AS id, h.names AS names").getRows();
         assertThat(hexagons).hasSize(1);
         assertThat(hexagons.get(0).get("id")).isEqualTo("overridden id");
-        assertThat(hexagons.get(0).get("name")).isEqualTo("overridden name");
-        assertThat(hexagons.get(0).get("description")).isEqualTo("overridden description");
+        assertThat(hexagons.get(0).get("names")).isEqualTo(new String[] {"overridden name"});
 
         List<TypeDescriptor> typesOfHexagon = query("MATCH (:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:CONTAINS]->(t:Java:Type) RETURN t ORDER BY t.fqn").getColumn("t");
         assertThat(typesOfHexagon).hasSize(4);

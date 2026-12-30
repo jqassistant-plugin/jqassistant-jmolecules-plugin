@@ -21,7 +21,7 @@
               (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:CONTAINS]->(type:Java:Type)
             RETURN
               hexagon.id AS Hexagon,
-              hexagon.name AS HexagonName,
+              hexagon.names AS HexagonNames,
               type AS HexagonalType
             ORDER BY
               Hexagon,
@@ -43,16 +43,20 @@
               (annotation)-[:HAS]->(id:Value {name: "id"})
             OPTIONAL MATCH
               (annotation)-[:HAS]->(name:Value {name: "name"})
-            OPTIONAL MATCH
-              (annotation)-[:HAS]->(description:Value {name: "description"})
             WITH
-              hexagonPackage,
               hexagonalType,
               coalesce(id.value, hexagonPackage.fqn) AS id,
-              coalesce(name.value, hexagonPackage.name) AS name,
-              coalesce(description.value, "") AS description
+              coalesce(name.value, hexagonPackage.name) AS name
             MERGE
-              (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon {id: id, name: name, description: description})
+              (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon {id: id})
+            MERGE
+              (hexagon)-[:HAS_NAME]->(nameAttribute:JMolecules:Architecture:ArchitecturalUnitAttribute:Name {value: name})
+            WITH
+              hexagon,
+              hexagonalType,
+              collect(DISTINCT nameAttribute.value) AS hexagonNames
+            SET
+              hexagon.names = hexagonNames
             MERGE
               (hexagon)-[:CONTAINS]->(hexagonalType)
             WITH
@@ -63,7 +67,7 @@
             )
             RETURN
               hexagon.id AS Hexagon,
-              hexagon.name AS HexagonName,
+              hexagon.names AS HexagonNames,
               hexagonalType AS HexagonalType
             ORDER BY
               Hexagon,

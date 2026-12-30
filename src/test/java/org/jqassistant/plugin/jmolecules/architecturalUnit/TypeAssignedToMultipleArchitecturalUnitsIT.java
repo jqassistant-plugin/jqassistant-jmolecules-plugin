@@ -11,11 +11,9 @@ import org.jqassistant.plugin.jmolecules.set.violation.architecturalUnit.typeAss
 import org.jqassistant.plugin.jmolecules.set.violation.architecturalUnit.typeAssignedToMultipleArchitecturalUnits.parent.child.TypeAssignedToMultipleArchitecturalUnits;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-import java.util.Map;
-
 import static com.buschmais.jqassistant.plugin.java.test.assertj.TypeDescriptorCondition.typeDescriptor;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.list;
 
 public class TypeAssignedToMultipleArchitecturalUnitsIT extends AbstractJMoleculesPluginIT {
 
@@ -48,13 +46,7 @@ public class TypeAssignedToMultipleArchitecturalUnitsIT extends AbstractJMolecul
     }
 
     private void assertArchitecturalUnitAttributes(Row row) {
-        @SuppressWarnings("unchecked")
-        List<Map<String, String>> architecturalUnits =
-                (List<Map<String, String>>) row.getColumns().get("ArchitecturalUnits").getValue();
-        assertThat(architecturalUnits).containsExactlyInAnyOrder(
-                Map.of("architecturalUnitId", TypeOfParentArchitecturalUnit.class.getPackageName(),
-                        "architecturalUnitName", "parent"),
-                Map.of("architecturalUnitId", TypeAssignedToMultipleArchitecturalUnits.class.getPackageName(),
-                        "architecturalUnitName", "child"));
+        assertThat(row.getColumns().get("ArchitecturalUnits").getValue()).asInstanceOf(list(String.class))
+                .containsExactlyInAnyOrder(TypeOfParentArchitecturalUnit.class.getPackageName(), TypeAssignedToMultipleArchitecturalUnits.class.getPackageName());
     }
 }
