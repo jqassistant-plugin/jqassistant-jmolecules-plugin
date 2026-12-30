@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 
 import static com.buschmais.jqassistant.plugin.java.test.assertj.TypeDescriptorCondition.typeDescriptor;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.*;
 
 public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
 
@@ -117,9 +118,27 @@ public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
         final List<Row> resultRows = conceptResult.getRows();
         store.beginTransaction();
         assertThat(conceptResult.getStatus()).isEqualTo(Result.Status.SUCCESS);
-        assertThat(resultRows).hasSize(4); // The two actual types and the two package-info files
+
+        assertThat(resultRows).hasSize(4);
+
+        assertThat(resultRows.get(0).getColumns().get("Hexagon").getValue()).isEqualTo("split_hexagon");
+        assertThat(resultRows.get(0).getColumns().get("HexagonNames").getValue()).asInstanceOf(list(String.class)).containsExactlyInAnyOrder("part_a", "part_b");
+        assertThat(resultRows.get(0).getColumns().get("HexagonalType").getValue()).asInstanceOf(type(TypeDescriptor.class)).is(typeDescriptor(ApplicationCoreTypeA.class));
+
+        assertThat(resultRows.get(1).getColumns().get("Hexagon").getValue()).isEqualTo("split_hexagon");
+        assertThat(resultRows.get(1).getColumns().get("HexagonNames").getValue()).asInstanceOf(list(String.class)).containsExactlyInAnyOrder("part_a", "part_b");
+        assertThat(resultRows.get(1).getColumns().get("HexagonalType").getLabel()).isEqualTo("org.jqassistant.plugin.jmolecules.set.hexagonal.split_hexagon.part_a.package-info");
+
+        assertThat(resultRows.get(2).getColumns().get("Hexagon").getValue()).isEqualTo("split_hexagon");
+        assertThat(resultRows.get(2).getColumns().get("HexagonNames").getValue()).asInstanceOf(list(String.class)).containsExactlyInAnyOrder("part_a", "part_b");
+        assertThat(resultRows.get(2).getColumns().get("HexagonalType").getValue()).asInstanceOf(type(TypeDescriptor.class)).is(typeDescriptor(ApplicationCoreTypeB.class));
+
+        assertThat(resultRows.get(3).getColumns().get("Hexagon").getValue()).isEqualTo("split_hexagon");
+        assertThat(resultRows.get(3).getColumns().get("HexagonNames").getValue()).asInstanceOf(list(String.class)).containsExactlyInAnyOrder("part_a", "part_b");
+        assertThat(resultRows.get(3).getColumns().get("HexagonalType").getLabel()).isEqualTo("org.jqassistant.plugin.jmolecules.set.hexagonal.split_hexagon.part_b.package-info");
+
         final List<String> hexagonIds = query("MATCH (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon {id: \"split_hexagon\"}) RETURN hexagon.id").getColumn("hexagon.id");
-        assertThat(hexagonIds).containsExactly("split_hexagon");
+        assertThat(hexagonIds).containsExactly("split_hexagon"); // There is only one hexagon node, although it has two different names
         store.commitTransaction();
     }
 }
