@@ -14,7 +14,7 @@
               (architecturalUnit:JMolecules:Architecture:ArchitecturalUnit)-[:CONTAINS]->(assignedJavaType:Java:Type)
             WITH
               assignedJavaType,
-              collect({architecturalUnitId: architecturalUnit.id, architecturalUnitName: architecturalUnit.name}) AS ArchitecturalUnits
+              collect(architecturalUnit.id) AS ArchitecturalUnits
             WHERE
               size(ArchitecturalUnits) > 1
             RETURN

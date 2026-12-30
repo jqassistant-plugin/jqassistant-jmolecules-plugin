@@ -19,9 +19,11 @@
         <cypher><![CDATA[
             MATCH
               (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:CONTAINS]->(type:Java:Type)
+            OPTIONAL MATCH
+              (hexagon)-[:HAS_NAME]->(nameAttribute:JMolecules:Architecture:ArchitecturalUnitAttribute:Name)
             RETURN
               hexagon.id AS Hexagon,
-              hexagon.name AS HexagonName,
+              collect(DISTINCT nameAttribute.value) AS HexagonNames,
               type AS HexagonalType
             ORDER BY
               Hexagon,
@@ -43,27 +45,29 @@
               (annotation)-[:HAS]->(id:Value {name: "id"})
             OPTIONAL MATCH
               (annotation)-[:HAS]->(name:Value {name: "name"})
-            OPTIONAL MATCH
-              (annotation)-[:HAS]->(description:Value {name: "description"})
             WITH
-              hexagonPackage,
               hexagonalType,
               coalesce(id.value, hexagonPackage.fqn) AS id,
-              coalesce(name.value, hexagonPackage.name) AS name,
-              coalesce(description.value, "") AS description
+              coalesce(name.value, hexagonPackage.name) AS name
             MERGE
-              (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon {id: id, name: name, description: description})
+              (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon {id: id})
+            MERGE
+              (hexagon)-[:HAS_NAME]->(nameAttribute:JMolecules:Architecture:ArchitecturalUnitAttribute:Name {value: name})
+            WITH
+              hexagon,
+              hexagonalType,
+              collect(DISTINCT nameAttribute.value) AS hexagonNames
             MERGE
               (hexagon)-[:CONTAINS]->(hexagonalType)
             WITH
-              hexagon, hexagonalType, [(hexagonalType)-[:DECLARES*]->(inner:Type:Java) | inner] AS inners
+              hexagon, hexagonNames, hexagonalType, [(hexagonalType)-[:DECLARES*]->(inner:Type:Java) | inner] AS inners
             FOREACH (inner IN inners |
               MERGE
                 (hexagon)-[:CONTAINS]->(inner)
             )
             RETURN
               hexagon.id AS Hexagon,
-              hexagon.name AS HexagonName,
+              hexagonNames AS HexagonNames,
               hexagonalType AS HexagonalType
             ORDER BY
               Hexagon,

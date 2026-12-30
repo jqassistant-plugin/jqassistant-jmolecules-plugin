@@ -9,9 +9,11 @@
         <cypher><![CDATA[
             MATCH
               (architecturalUnit:JMolecules:Architecture:ArchitecturalUnit)-[:CONTAINS]->(architecturalUnitType:Java:Type)
+            OPTIONAL MATCH
+              (hexagon)-[:HAS_NAME]->(nameAttribute:JMolecules:Architecture:ArchitecturalUnitAttribute:Name)
             RETURN
               architecturalUnit.id AS ArchitecturalUnit,
-              architecturalUnit.name AS ArchitecturalUnitName,
+              collect(DISTINCT nameAttribute.value) AS ArchitecturalUnitNames,
               architecturalUnitType AS ArchitecturalUnitType
             ORDER BY
               ArchitecturalUnit, ArchitecturalUnitType.fqn
