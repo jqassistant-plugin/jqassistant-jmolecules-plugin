@@ -97,10 +97,9 @@ public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
     }
 
     private void assertHexagonAttributesInResultGraph() {
-        List<Map<String, Object>> hexagons = query("MATCH (h:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon) RETURN h.id AS id, h.names AS names").getRows();
+        List<Map<String, Object>> hexagons = query("MATCH (h:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon) RETURN h.id AS id").getRows();
         assertThat(hexagons).hasSize(1);
         assertThat(hexagons.get(0).get("id")).isEqualTo("overridden id");
-        assertThat(hexagons.get(0).get("names")).isEqualTo(new String[] {"overridden name"});
 
         List<TypeDescriptor> typesOfHexagon = query("MATCH (:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:CONTAINS]->(t:Java:Type) RETURN t ORDER BY t.fqn").getColumn("t");
         assertThat(typesOfHexagon).hasSize(4);
@@ -120,7 +119,6 @@ public class HexagonIdentificationIT extends AbstractJMoleculesPluginIT {
         assertThat(conceptResult.getStatus()).isEqualTo(Result.Status.SUCCESS);
         assertThat(resultRows).hasSize(4); // The two actual types and the two package-info files
         final List<String> hexagonIds = query("MATCH (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon {id: \"split_hexagon\"}) RETURN hexagon.id").getColumn("hexagon.id");
-        // TODO FIXME: This fails, because there are two nodes in the graph having the same ID. See https://github.com/jqassistant-plugin/jqassistant-jmolecules-plugin/issues/60
         assertThat(hexagonIds).containsExactly("split_hexagon");
         store.commitTransaction();
     }

@@ -19,9 +19,11 @@
         <cypher><![CDATA[
             MATCH
               (hexagon:JMolecules:Architecture:ArchitecturalUnit:Hexagonal:Hexagon)-[:CONTAINS]->(type:Java:Type)
+            OPTIONAL MATCH
+              (hexagon)-[:HAS_NAME]->(nameAttribute:JMolecules:Architecture:ArchitecturalUnitAttribute:Name)
             RETURN
               hexagon.id AS Hexagon,
-              hexagon.names AS HexagonNames,
+              collect(DISTINCT nameAttribute.value) AS HexagonNames,
               type AS HexagonalType
             ORDER BY
               Hexagon,
@@ -55,19 +57,17 @@
               hexagon,
               hexagonalType,
               collect(DISTINCT nameAttribute.value) AS hexagonNames
-            SET
-              hexagon.names = hexagonNames
             MERGE
               (hexagon)-[:CONTAINS]->(hexagonalType)
             WITH
-              hexagon, hexagonalType, [(hexagonalType)-[:DECLARES*]->(inner:Type:Java) | inner] AS inners
+              hexagon, hexagonNames, hexagonalType, [(hexagonalType)-[:DECLARES*]->(inner:Type:Java) | inner] AS inners
             FOREACH (inner IN inners |
               MERGE
                 (hexagon)-[:CONTAINS]->(inner)
             )
             RETURN
               hexagon.id AS Hexagon,
-              hexagon.names AS HexagonNames,
+              hexagonNames AS HexagonNames,
               hexagonalType AS HexagonalType
             ORDER BY
               Hexagon,
